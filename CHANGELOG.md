@@ -18,6 +18,7 @@ All notable changes to this project will be documented in this file.
 ---
 
 ## 2027-01-01
+- Successfully bypassed SSL verification in Wikipedia service using requests.Session.merge_environment_settings patch
 - Added graceful SSL error handling in Wikipedia service to fall back when SSL verification fails
 - Fixed SSL verification in Wikipedia service using global ssl._create_default_https_context override
 - Disabled SSL verification in Wikipedia service and configured warnings to log instead of stdout

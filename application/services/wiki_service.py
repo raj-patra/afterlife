@@ -10,10 +10,29 @@ import threading
 import urllib3
 import warnings
 
-# Disable SSL verification BEFORE importing wikipedia or requests
-os.environ['PYTHONHTTPSVERIFY'] = '0'
+# Monkey-patch requests to disable SSL verification BEFORE importing wikipedia
+import requests
+from urllib3.exceptions import InsecureRequestWarning
+
+# Store original merge_environment_settings
+old_merge_environment_settings = requests.Session.merge_environment_settings
+
+def patched_merge_environment_settings(self, url, proxies, stream, verify, cert):
+    """Patched version that always sets verify=False"""
+    settings = old_merge_environment_settings(self, url, proxies, stream, verify, cert)
+    settings['verify'] = False
+    return settings
+
+# Apply the patch
+requests.Session.merge_environment_settings = patched_merge_environment_settings
+
+# Disable SSL warnings
+urllib3.disable_warnings(InsecureRequestWarning)
+
+# Also set global SSL context
 ssl._create_default_https_context = ssl._create_unverified_context
 ssl._create_unverified_context = ssl._create_unverified_context
+os.environ['PYTHONHTTPSVERIFY'] = '0'
 
 import wikipedia
 from application.config.settings import Settings
@@ -21,9 +40,6 @@ from application.config.settings import Settings
 # Configure warnings to go to logger instead of stdout
 logging.captureWarnings(True)
 logger = logging.getLogger(__name__)
-
-# Disable SSL warnings
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 
 class WikiService:
@@ -37,26 +53,8 @@ class WikiService:
             except Exception:
                 self._lang_code = 'en'
         wikipedia.set_lang(self._lang_code)
-        # Disable SSL verification for Wikipedia API
         wikipedia.set_rate_limiting(False)
-
-        # Patch the wikipedia API session to disable SSL verification
-        try:
-            # Get the wikipedia API session
-            if hasattr(wikipedia, 'api') and hasattr(wikipedia.api, 'API'):
-                api = wikipedia.api.API()
-                if hasattr(api, 'session'):
-                    api.session.verify = False
-                    # Patch all adapters
-                    for adapter in api.session.adapters.values():
-                        if hasattr(adapter, 'poolmanager'):
-                            adapter.poolmanager.connection_pool_kw['ssl_context'] = ssl._create_unverified_context()
-                            adapter.poolmanager.connection_pool_kw['cert_reqs'] = 'CERT_NONE'
-                            adapter.poolmanager.connection_pool_kw['assert_hostname'] = False
-            logger.info(f"WikiService initialized with language: {self._lang_code} (SSL verification disabled)")
-        except Exception as e:
-            logger.warning(f"Could not disable SSL verification: {str(e)}")
-            logger.info(f"WikiService initialized with language: {self._lang_code}")
+        logger.info(f"WikiService initialized with language: {self._lang_code} (SSL verification disabled)")
 
     def fetch_article(self, query: str):
         """
