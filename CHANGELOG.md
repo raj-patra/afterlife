@@ -18,6 +18,7 @@ All notable changes to this project will be documented in this file.
 ---
 
 ## 2027-01-01
+- Updated CHANGELOG format to reverse chronological order with new rule documentation
 - Created AGENTS.md with comprehensive project documentation, file structure, and module descriptions
 - Created CHANGELOG.md with agent contribution policy
 - Implemented comprehensive performance optimization and refactoring (Phase 1-3)
