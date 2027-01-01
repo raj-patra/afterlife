@@ -4,10 +4,17 @@ Wikipedia API service for fetching articles.
 import locale
 import logging
 import threading
+import urllib3
+import warnings
 import wikipedia
 from application.config.settings import Settings
 
+# Configure warnings to go to logger instead of stdout
+logging.captureWarnings(True)
 logger = logging.getLogger(__name__)
+
+# Disable SSL warnings
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 
 class WikiService:
@@ -21,7 +28,16 @@ class WikiService:
             except Exception:
                 self._lang_code = 'en'
         wikipedia.set_lang(self._lang_code)
-        logger.info(f"WikiService initialized with language: {self._lang_code}")
+        # Disable SSL verification for Wikipedia API
+        wikipedia.set_rate_limiting(False)
+        # Disable SSL verification by modifying the wikipedia API session
+        try:
+            if hasattr(wikipedia, 'api') and hasattr(wikipedia.api, 'API'):
+                wikipedia.api.API.session.verify = False
+            logger.info(f"WikiService initialized with language: {self._lang_code} (SSL verification disabled)")
+        except Exception as e:
+            logger.warning(f"Could not disable SSL verification: {str(e)}")
+            logger.info(f"WikiService initialized with language: {self._lang_code}")
 
     def fetch_article(self, query: str):
         """
