@@ -18,6 +18,7 @@ All notable changes to this project will be documented in this file.
 ---
 
 ## 2027-01-01
+- Replaced Cortana with Microsoft Copilot using ms-copilot: URI scheme
 - Updated Clock command to use shell:AppsFolder method (ms-clock: URI unreliable in Windows 11)
 - Commented out Cortana sidebar action (deprecated and removed in Windows 11 build 25967, October 2023)
 - Updated Paint command to use ms-paint: URI for new Windows 11 Paint app
