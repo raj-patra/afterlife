@@ -13,6 +13,8 @@ All notable changes to this project will be documented in this file.
 - [Another one-liner description of change]
 ```
 
+**IMPORTANT: Latest changes should go on top (reverse chronological order). Every new date should be added at the top of the file.**
+
 ---
 
 ## 2027-01-01
@@ -44,3 +46,6 @@ All notable changes to this project will be documented in this file.
 - Added cleanup method for proper resource shutdown on application exit
 - Fixed missing ttk import in main_window.py
 - Fixed missing NORMAL constant import in chatbot.py and command_panel.py
+- Updated .gitignore to ignore Python cache files (*.pyc, __pycache__) and log files
+- Removed all __pycache__ folders from repository
+- Committed all refactoring changes to git
