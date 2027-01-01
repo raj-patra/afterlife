@@ -27,14 +27,38 @@ afterlife/
 │
 ├── application/             # Main application package
 │   ├── __init__.py          # App initialization and bootstrap
-│   ├── gui.py               # Main GUI implementation (496 lines)
-│   ├── nicole.py            # Chatbot implementation (AIML-based)
-│   └── helpers/             # Helper modules
-│       ├── __init__.py
-│       ├── actions.py       # UI action definitions
-│       ├── callbacks.py     # Event handler callbacks
-│       ├── constants.py     # Constants and icon paths
-│       └── themes.py        # Theme definitions (50+ themes)
+│   ├── gui/                 # GUI components and orchestration
+│   │   ├── __init__.py
+│   │   ├── main_window.py   # Main window orchestration (408 lines)
+│   │   ├── components/      # Individual UI components
+│   │   │   ├── __init__.py
+│   │   │   ├── header.py    # Header component (welcome message, clock)
+│   │   │   ├── sidebar.py   # Sidebar component (quick app access)
+│   │   │   ├── status_bar.py # Status bar component (system stats)
+│   │   │   ├── chatbot.py   # Chatbot component (Nicole)
+│   │   │   ├── action_centre.py # Action centre notebook
+│   │   │   └── command_panel.py # Command execution panel
+│   │   ├── styles/          # Theme management
+│   │   │   ├── __init__.py
+│   │   │   └── theme_manager.py # Theme application logic
+│   │   └── utils/           # Utilities
+│   │       ├── __init__.py
+│   │       └── icon_loader.py # Icon loading and caching
+│   ├── services/            # Business logic services
+│   │   ├── __init__.py
+│   │   ├── bot_service.py   # Bot initialization wrapper (async)
+│   │   ├── wiki_service.py  # Wikipedia API wrapper (async)
+│   │   └── system_monitor.py # System stats monitoring (background thread)
+│   ├── config/              # Configuration management
+│   │   ├── __init__.py
+│   │   └── settings.py      # Centralized settings and paths
+│   ├── helpers/             # Helper modules (legacy)
+│   │   ├── __init__.py
+│   │   ├── actions.py       # UI action definitions
+│   │   ├── callbacks.py     # Event handler callbacks
+│   │   ├── constants.py     # Constants and icon names
+│   │   └── themes.py        # Theme definitions (50+ themes)
+│   └── nicole.py            # Chatbot implementation (AIML-based, legacy)
 │
 ├── aiml_files/              # AIML knowledge base for chatbot
 │   ├── alice/               # ALICE AIML pattern files (80+ files)
@@ -132,98 +156,152 @@ afterlife/
 ### 2. **Application Initialization (`application/__init__.py`)**
 - **Purpose**: Bootstrap the application and initialize main components
 - **Key Functions**:
-  - `init_app()`: Sets up the Tkinter root window, initializes the chatbot kernel, creates the GUI instance, and applies styles, widgets, and keybindings
-- **Dependencies**: `tkinter`, `gc`, NicoleBot, Afterlife GUI, themes
-- **Lines**: 31
+  - `init_app()`: Sets up the Tkinter root window, creates the GUI instance, and applies styles, widgets, and keybindings
+- **Dependencies**: `tkinter`, `gc`, Afterlife GUI, themes, Settings
+- **Lines**: 34
 
-### 3. **GUI Implementation (`application/gui.py`)**
-- **Purpose**: Main GUI class that renders and manages the entire HUD interface
-- **Key Components**:
-  - **Header**: Displays welcome message and clock
-  - **Left Section**: Contains the prompt text area and IEXE (Interactive Execute) widgets for command execution
-  - **Right Section**: Contains the chatbot interface and action centre notebook
-  - **Side Bar**: Quick access buttons for Windows apps (Clock, Calculator, Calendar, Camera, Cortana, Music, Mail, Maps, Edge, Movies, Notepad, Paint, Photos, Snip & Sketch, Weather, Windows Security)
-  - **Status Bar**: Displays system stats (CPU, memory, disk, battery, uptime) and quick access to system settings
-  - **Action Centre**: Tabbed interface with:
-    - Utilities: Web tools (file converters, photo editors, speed tests, Wikipedia, etc.)
-    - System Apps: System tools (System Information, Task Manager, Performance Monitor, Device Manager, Disk Management, Registry Editor, etc.)
-    - Health Check: Diagnostic commands (system info, running processes, network stats, DNS, etc.)
+### 3. **Configuration Management (`application/config/settings.py`)**
+- **Purpose**: Centralized configuration and asset path management
+- **Key Features**:
+  - Centralized path management (assets, icons, fonts, static)
+  - Bot configuration (brain file, startup file, AIML directory)
+  - Theme settings (default theme, default font)
+  - UI settings (window border, sidebar border, status bar update interval)
+  - Browser settings (default browser, paths to Edge and Chrome)
 - **Key Methods**:
-  - `_render_widgets()`: Creates all UI widgets
-  - `_render_actions()`: Creates action buttons with icons
-  - `_render_menu()`: Creates the menu bar (Socials menu)
-  - `apply_position()`: Positions all frames
-  - `apply_styles()`: Applies theme styles
-  - `init_widgets()`: Initializes and packs widgets
-  - `init_keybinds()`: Sets up keyboard shortcuts
+  - `get_icon_path()`: Get full path to an icon file
+  - `get_asset_path()`: Get full path to an asset file
+- **Lines**: 61
+
+### 4. **Services Layer**
+#### 4.1 **Bot Service (`application/services/bot_service.py`)**
+- **Purpose**: Async bot initialization and management
+- **Key Features**:
+  - Async bot initialization (non-blocking)
+  - Thread-safe bot access
+  - Comprehensive error handling and logging
+- **Key Methods**:
+  - `initialize_bot()`: Synchronous bot initialization
+  - `initialize_bot_async()`: Asynchronous bot initialization with callback
+  - `respond()`: Get bot response to stimuli
+  - `reset_brain()`: Reset bot brain to initial state
+- **Lines**: 107
+
+#### 4.2 **Wiki Service (`application/services/wiki_service.py`)**
+- **Purpose**: Async Wikipedia API interactions
+- **Key Features**:
+  - Async article fetching
+  - Random article fetching
+  - Error handling and logging
+  - Automatic language detection
+- **Key Methods**:
+  - `fetch_article()`: Fetch article by title
+  - `fetch_random_article()`: Fetch random article title
+  - `fetch_random_article_async()`: Async random article fetch
+  - `fetch_article_async()`: Async article fetch
+- **Lines**: 82
+
+#### 4.3 **System Monitor (`application/services/system_monitor.py`)**
+- **Purpose**: Background system statistics monitoring
+- **Key Features**:
+  - Background thread monitoring (10s interval)
+  - Callback-based updates
+  - Thread-safe stats access
+  - Error handling and logging
+- **Key Methods**:
+  - `get_stats()`: Get current system stats
+  - `start_monitoring()`: Start background monitoring
+  - `stop_monitoring()`: Stop background monitoring
+  - `get_cached_stats()`: Get most recent cached stats
+  - `add_callback()`: Register update callback
+- **Lines**: 113
+
+### 5. **GUI Components**
+#### 5.1 **Main Window (`application/gui/main_window.py`)**
+- **Purpose**: Orchestrates all GUI components and services
+- **Key Features**:
+  - Component orchestration
+  - Event handling
+  - Async initialization coordination
+  - Loading state management
+- **Key Methods**:
+  - `_init_components()`: Initialize all UI components
+  - `init_widgets()`: Initialize widget content and start async operations
+  - `_start_async_initialization()`: Start bot and wiki async initialization
+  - `_on_bot_ready()`: Callback when bot is ready
+  - `_on_random_article()`: Callback when random article is fetched
+  - `_on_stats_update()`: Callback when system stats are updated
   - `_event_handler()`: Central event dispatcher
-  - `_update_clock()`: Updates the clock display
-  - `_update_stats()`: Updates system statistics
-- **Lines**: 496
+  - `_render_menu()`: Render menu bar
+  - `cleanup()`: Cleanup resources before closing
+- **Lines**: 408
 
-### 4. **Chatbot (`application/nicole.py`)**
-- **Purpose**: Implements "Nicole", the AIML-powered chatbot
-- **Technology**: Uses `python-aiml` library for pattern-matching conversational AI
-- **Key Functions**:
-  - `__init__()`: Initializes AIML kernel, loads pre-trained brain or learns from AIML files, sets bot predicates
-  - `respond(stimuli)`: Processes user input and returns bot response
-  - `reset_brain()`: Resets the chatbot brain to initial state
-- **Brain File**: Pre-trained brain stored in `assets/bot_brain.brn` (13.8MB) for faster startup
-- **AIML Knowledge Base**: 80+ AIML files in `aiml_files/alice/` and `aiml_files/standard/` covering various topics (greetings, personality, knowledge, humor, etc.)
-- **Lines**: 27
+#### 5.2 **Header Component (`application/gui/components/header.py`)**
+- **Purpose**: Displays welcome message and clock
+- **Lines**: 49
 
-### 5. **Actions Module (`application/helpers/actions.py`)**
+#### 5.3 **Sidebar Component (`application/gui/components/sidebar.py`)**
+- **Purpose**: Quick access buttons for Windows apps
+- **Lines**: 43
+
+#### 5.4 **Status Bar Component (`application/gui/components/status_bar.py`)**
+- **Purpose**: Displays system stats and quick actions
+- **Lines**: 92
+
+#### 5.5 **Chatbot Component (`application/gui/components/chatbot.py`)**
+- **Purpose**: Nicole chatbot interface
+- **Key Features**:
+  - Chat message display
+  - Input field
+  - Loading state messages
+  - Clear chat functionality
+- **Lines**: 121
+
+#### 5.6 **Action Centre Component (`application/gui/components/action_centre.py`)**
+- **Purpose**: Tabbed interface for utilities and system apps
+- **Lines**: 57
+
+#### 5.7 **Command Panel Component (`application/gui/components/command_panel.py`)**
+- **Purpose**: Command execution and wiki article display
+- **Lines**: 100
+
+### 6. **GUI Utilities**
+#### 6.1 **Theme Manager (`application/gui/styles/theme_manager.py`)**
+- **Purpose**: Theme application and management
+- **Key Features**:
+  - Theme application to ttk widgets
+  - Theme dictionary generation
+  - Random theme selection
+- **Lines**: 105
+
+#### 6.2 **Icon Loader (`application/gui/utils/icon_loader.py`)**
+- **Purpose**: Icon loading and caching
+- **Key Features**:
+  - Icon caching for performance
+  - Async preloading
+  - Error handling
+- **Lines**: 62
+
+### 7. **Legacy Modules (Still Used)**
+#### 7.1 **Actions Module (`application/helpers/actions.py`)**
 - **Purpose**: Defines all UI actions and their configurations
-- **Key Data Structures**:
-  - `SIDE_BAR_ACTIONS`: List of Windows app launchers (16 apps)
-  - `STATUS_BAR_LABELS_LEFT`: System stat labels (brightness, CPU, memory, disk)
-  - `STATUS_BAR_LABELS_RIGHT`: System stat labels (battery, uptime)
-  - `STATUS_BAR_ACTIONS`: Quick access to system settings (4 actions)
-  - `ACTION_CENTRE_ACTIONS`: Tabbed action centre with 3 sections (Utilities, System Apps, Health Check)
-  - `MENUS`: Menu bar items (Socials with 12 platforms)
-  - `CHATBOT_ACTIONS`: Chatbot interface actions (send, clear)
-  - `IEXE_ACTIONS`: Command execution actions (search, execute, wiki)
 - **Lines**: 136
 
-### 6. **Callbacks Module (`application/helpers/callbacks.py`)**
-- **Purpose**: Implements event handlers for all UI actions
-- **Key Functions**:
-  - `event_handler_callback(event, query)`: Central dispatcher for:
-    - `start_app`: Launch Windows applications using `os.system()`
-    - `execute_subprocess`: Run commands and capture output using `subprocess.getoutput()`
-    - `open_url`: Open URLs in Microsoft Edge browser
-    - `search_query`: Search on DuckDuckGo
-    - `fetch_wiki`: Fetch Wikipedia article (with error handling)
-  - `pc_stats_callback()`: Gather system statistics using `psutil` (CPU, memory, disk, battery, boot time)
-  - `about_dialog_callback()`: Display about dialog
-  - `destroy_root_callback(root)`: Handle application exit with confirmation
-  - `random_article_callback()`: Fetch random Wikipedia article
-- **Dependencies**: `psutil`, `wikipedia`, `webbrowser`, `subprocess`
-- **Lines**: 93
+#### 7.2 **Callbacks Module (`application/helpers/callbacks.py`)**
+- **Purpose**: Implements event handlers for basic UI actions
+- **Lines**: 25
 
-### 7. **Constants Module (`application/helpers/constants.py`)**
-- **Purpose**: Centralized constants and asset paths
-- **Contents**:
-  - Welcome messages and status label templates
-  - About dialog text
-  - Wiki article template
-  - Icon file paths (27 icons)
-- **Lines**: 64
+#### 7.3 **Constants Module (`application/helpers/constants.py`)**
+- **Purpose**: Centralized constants and icon names
+- **Lines**: 65
 
-### 8. **Themes Module (`application/helpers/themes.py`)**
+#### 7.4 **Themes Module (`application/helpers/themes.py`)**
 - **Purpose**: Defines 50+ color themes for the application
-- **Theme Structure**: Each theme defines colors for:
-  - `root`: Background color
-  - `fg`: Foreground/text color
-  - `secondary`: Secondary background color
-  - `primary`: Primary background color
-- **Theme Categories**:
-  - Light Mode: 3 themes
-  - Dark Mode (Low Contrast): 20 themes
-  - Dark Mode (High Contrast): 27 themes
-- **Popular Themes**: city_lights (default), dracula, monokai, nord, gruvbox, onedark, synthwave, github_dark, tokyonight, cyberpunk
-- **Default Font**: Cascadia Mono
 - **Lines**: 300
+
+#### 7.5 **Nicole Bot (`application/nicole.py`)**
+- **Purpose**: Legacy AIML-powered chatbot (now wrapped by BotService)
+- **Lines**: 27
 
 ---
 
@@ -250,37 +328,61 @@ afterlife/
 
 1. **Application Launch** (`afterlife.py` → `application/__init__.py`)
    - Initialize Tkinter root window
-   - Load theme (default: city_lights)
-   - Initialize NicoleBot kernel (load pre-trained brain or learn AIML files)
+   - Load theme (default: city_lights) via ThemeManager
    - Create Afterlife GUI instance
    - Apply styles, widgets, and keybindings
+   - **UI loads immediately (non-blocking)**
 
-2. **GUI Rendering** (`application/gui.py`)
-   - Render all widgets (header, left section, right section, side bar, status bar)
-   - Render action buttons with icons from `actions.py`
-   - Render menu bar
+2. **Async Initialization** (happens after UI load)
+   - **Bot Initialization**: BotService initializes NicoleBot in background thread
+     - Loads pre-trained brain or learns AIML files
+     - Shows "Nicole is initializing..." in chat window
+     - Shows "Nicole is ready to chat!" when complete
+   - **Wikipedia Fetch**: WikiService fetches random article in background thread
+     - Shows "Loading random article..." in command panel
+     - Displays article when fetch completes
+     - Falls back to systeminfo if fetch fails
+
+3. **GUI Rendering** (`application/gui/main_window.py`)
+   - Create all components (header, sidebar, status bar, chatbot, action centre, command panel)
+   - Render widgets using component classes
    - Position all frames
-   - Apply theme styles
+   - Apply theme styles via ThemeManager
    - Initialize keybindings
-   - Start clock and stats update loops
+   - Start clock update loop (1 second interval)
+   - Start system monitoring via SystemMonitor (10 second interval)
 
-3. **Event Handling**
+4. **System Monitoring** (background thread)
+   - SystemMonitor runs in background thread
+   - Gathers stats using `psutil` every 10 seconds
+   - Updates status bar via callback
+   - Thread-safe stats access via get_cached_stats()
+
+5. **Event Handling**
    - User interacts with UI (clicks button, types command, sends chat message)
-   - Event routed to `_event_handler()` in GUI
-   - Handler calls appropriate callback from `callbacks.py`
-   - Callback executes action (launch app, run command, fetch wiki, etc.)
+   - Event routed to `_event_handler()` in main_window.py
+   - Handler calls appropriate service or callback
    - Result displayed in UI
 
-4. **Chatbot Interaction**
+6. **Chatbot Interaction**
    - User types message in chat window
-   - Message sent to NicoleBot via `respond()`
-   - AIML kernel matches pattern and returns response
+   - Message sent to BotService via `respond()`
+   - BotService delegates to NicoleBot AIML kernel
    - Response displayed in chat window
+   - If bot not ready, shows initialization message
 
-5. **System Monitoring**
-   - Background loop calls `pc_stats_callback()` every second
-   - Stats gathered using `psutil`
-   - Status bar labels updated with current values
+7. **Wikipedia Interaction**
+   - User requests article via command panel
+   - Request sent to WikiService
+   - WikiService fetches article asynchronously
+   - Article displayed in command panel when complete
+
+8. **Application Shutdown**
+   - User closes window
+   - cleanup() method called
+   - SystemMonitor stopped
+   - Resources released
+   - Application exits
 
 ---
 
@@ -288,11 +390,19 @@ afterlife/
 
 1. **System Integration**: Deep integration with Windows through command-line tools and Windows URI schemes
 2. **Theme Support**: 50+ customizable themes with different contrast levels
-3. **Modular Design**: Clear separation of concerns (GUI, actions, callbacks, themes)
+3. **Modular Design**: Clear separation of concerns (components, services, config, utils)
 4. **AI Chatbot**: Conversational interface powered by extensive AIML knowledge base
 5. **Web Integration**: Direct access to web utilities and Wikipedia
 6. **System Diagnostics**: Quick access to system information and health checks
 7. **Keyboard Shortcuts**: Efficient workflow through keybindings
+8. **Performance Optimizations**:
+   - **Async Bot Initialization**: Bot loads in background, UI loads immediately
+   - **Async Wikipedia Fetch**: Random article fetched after UI load, non-blocking
+   - **Background System Monitoring**: Stats collected in background thread (10s interval)
+   - **Icon Caching**: Icons cached for faster subsequent loads
+   - **Error Handling**: Comprehensive error handling and logging throughout
+9. **Loading States**: Visual feedback during async operations
+10. **Configuration Management**: Centralized settings and asset path management
 
 ---
 
@@ -302,8 +412,12 @@ afterlife/
 - The chatbot brain is pre-trained to reduce startup time (13.8MB file)
 - All icons are PNG files stored in `assets/icons/`
 - The default theme is "city_lights"
-- Browser integration is hardcoded to Microsoft Edge (can be modified in `callbacks.py`)
+- Browser integration is configured in Settings (defaults to Microsoft Edge)
 - The application runs in fullscreen mode covering the entire screen
+- **Performance**: UI loads within 1 second; bot and wiki initialize in background
+- **Logging**: Application logs to `afterlife.log` for debugging
+- **Threading**: Uses daemon threads for async operations (clean shutdown)
+- **Error Handling**: All services have comprehensive error handling and logging
 
 ---
 

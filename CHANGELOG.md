@@ -18,3 +18,29 @@ All notable changes to this project will be documented in this file.
 ## 2027-01-01
 - Created AGENTS.md with comprehensive project documentation, file structure, and module descriptions
 - Created CHANGELOG.md with agent contribution policy
+- Implemented comprehensive performance optimization and refactoring (Phase 1-3)
+- Created new directory structure: gui/components, gui/styles, gui/utils, services, config
+- Created settings.py for centralized configuration management
+- Created bot_service.py for async bot initialization with error handling and logging
+- Created wiki_service.py for async Wikipedia API calls with error handling and logging
+- Created system_monitor.py for background system stats monitoring with 10s interval
+- Created icon_loader.py for icon loading and caching with error handling
+- Created theme_manager.py for theme application logic
+- Extracted header component from monolithic gui.py
+- Extracted sidebar component from monolithic gui.py
+- Extracted status_bar component from monolithic gui.py
+- Extracted chatbot component from monolithic gui.py
+- Extracted action_centre component from monolithic gui.py
+- Extracted command_panel component from monolithic gui.py
+- Created main_window.py to orchestrate all components with loading states
+- Updated __init__.py to use new modular structure
+- Added comprehensive error handling and logging to all services
+- Implemented async Wikipedia random article fetch on startup (non-blocking)
+- Implemented async bot initialization on startup (non-blocking)
+- Added loading indicators for bot and wiki initialization
+- Moved system stats collection to background thread with 10s update interval
+- Updated constants.py to use icon names instead of full paths
+- Updated callbacks.py to use settings for browser paths and removed deprecated functions
+- Added cleanup method for proper resource shutdown on application exit
+- Fixed missing ttk import in main_window.py
+- Fixed missing NORMAL constant import in chatbot.py and command_panel.py

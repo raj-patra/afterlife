@@ -1,3 +1,16 @@
-**/__pycache__
-/helpers/__pycache__
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Logs
+*.log
+afterlife.log
+
+# IDE
+.vscode/
+.idea/
+
+# Other
 chat_room.py
