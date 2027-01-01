@@ -18,9 +18,14 @@ All notable changes to this project will be documented in this file.
 ---
 
 ## 2027-01-01
+- Updated Clock command to use shell:AppsFolder method (ms-clock: URI unreliable in Windows 11)
+- Commented out Cortana sidebar action (deprecated and removed in Windows 11 build 25967, October 2023)
+- Updated Paint command to use ms-paint: URI for new Windows 11 Paint app
 - Added input validation to command panel to disable action buttons when entry is empty
 - Added query validation in event handler and wiki service to prevent empty query errors
 - Successfully bypassed SSL verification in Wikipedia service using requests.Session.merge_environment_settings patch
+- Updated WIKI template in constants.py (user change: removed "Here's your article..." line)
+- Updated "Root Folder" label to "Home Folder" in ACTION_CENTRE_ACTIONS (user change)
 - Added graceful SSL error handling in Wikipedia service to fall back when SSL verification fails
 - Fixed SSL verification in Wikipedia service using global ssl._create_default_https_context override
 - Disabled SSL verification in Wikipedia service and configured warnings to log instead of stdout
