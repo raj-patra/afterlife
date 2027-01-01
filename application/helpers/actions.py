@@ -4,12 +4,10 @@ from application.helpers import constants
 
 SIDE_BAR_ACTIONS = [
     # dict(event="start_app", icon="⏰", icon_file=constants.CLOCK_ICON, label="Alarms & Clock", query="start ms-clock:"),
+    dict(event="start_app", icon="🤖", icon_file=constants.ROBOT_ICON, label="Copilot", query="start ms-copilot:"),
     dict(event="start_app", icon="➗", icon_file=constants.DIVISION_ICON, label="Calculator", query="start calculator:"),
     dict(event="start_app", icon="📆", icon_file=constants.CALENDAR_ICON, label="Calendar", query="start outlook cal:"),
     dict(event="start_app", icon="📸", icon_file=constants.CAMERA_ICON, label="Camera", query="start microsoft.windows.camera:"),
-    # Cortana was deprecated and removed in Windows 11 (removed in build 25967, October 2023)
-    # Replaced with Microsoft Copilot
-    dict(event="start_app", icon="🤖", icon_file=constants.ROBOT_ICON, label="Copilot", query="start ms-copilot:"),
     dict(event="start_app", icon="🎶", icon_file=constants.MUSIC_ICON, label="Groove Music", query="start mswindowsmusic:"),
     dict(event="start_app", icon="📧", icon_file=constants.EMAIL_ICON, label="Mail", query="start outlookmail:"),
     dict(event="start_app", icon="🗺", icon_file=constants.MAPS_ICON, label="Maps", query="start bingmaps:"),

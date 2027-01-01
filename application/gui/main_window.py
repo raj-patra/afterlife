@@ -394,6 +394,9 @@ class Afterlife:
 
         self.theme = self.theme_manager.apply_theme(theme)
         self.apply_styles()
+        # Immediately update status bar to reflect new theme name
+        stats = self.system_monitor.get_cached_stats()
+        self._on_stats_update(stats)
 
     def _save_prompt_content(self, event=None):
         """Save prompt content to file."""

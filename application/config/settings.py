@@ -21,7 +21,7 @@ class Settings:
     AIML_FILES_DIR = PROJECT_ROOT / "aiml_files"
 
     # Theme settings
-    DEFAULT_THEME = "city_lights"
+    DEFAULT_THEME = "gotham"
     DEFAULT_FONT = "Cascadia Mono"
 
     # UI settings
