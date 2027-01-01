@@ -3,18 +3,18 @@
 from application.helpers import constants
 
 SIDE_BAR_ACTIONS = [
-    dict(event="start_app", icon="⏰", icon_file=constants.CLOCK_ICON, label="Alarms & Clock", query="start ms-clock:"),
+    # dict(event="start_app", icon="⏰", icon_file=constants.CLOCK_ICON, label="Alarms & Clock", query="start ms-clock:"),
+    dict(event="start_app", icon="🤖", icon_file=constants.ROBOT_ICON, label="Copilot", query="start ms-copilot:"),
     dict(event="start_app", icon="➗", icon_file=constants.DIVISION_ICON, label="Calculator", query="start calculator:"),
     dict(event="start_app", icon="📆", icon_file=constants.CALENDAR_ICON, label="Calendar", query="start outlook cal:"),
     dict(event="start_app", icon="📸", icon_file=constants.CAMERA_ICON, label="Camera", query="start microsoft.windows.camera:"),
-    dict(event="start_app", icon="🤖", icon_file=constants.ROBOT_ICON, label="Cortana", query="start ms-cortana:"),
     dict(event="start_app", icon="🎶", icon_file=constants.MUSIC_ICON, label="Groove Music", query="start mswindowsmusic:"),
     dict(event="start_app", icon="📧", icon_file=constants.EMAIL_ICON, label="Mail", query="start outlookmail:"),
     dict(event="start_app", icon="🗺", icon_file=constants.MAPS_ICON, label="Maps", query="start bingmaps:"),
     dict(event="start_app", icon="🌐", icon_file=constants.INTERNET_ICON, label="Microsoft Edge", query="start microsoft-edge:"),
     dict(event="start_app", icon="🎥", icon_file=constants.VIDEO_ICON, label="Movies & TV", query="start mswindowsvideo:"),
     dict(event="start_app", icon="🗒", icon_file=constants.SPIRAL_NOTE_PAD_ICON, label="Notepad", query="start notepad"),
-    dict(event="start_app", icon="🎨", icon_file=constants.ART_ICON, label="Paint", query="start mspaint"),
+    dict(event="start_app", icon="🎨", icon_file=constants.ART_ICON, label="Paint", query="start ms-paint:"),
     dict(event="start_app", icon="🤳", icon_file=constants.SELFIE_ICON, label="Photos", query="start ms-photos:"),
     dict(event="start_app", icon="✂", icon_file=constants.SCISSORS_ICON, label="Snip & Sketch", query="start ms-ScreenSketch:"),
     dict(event="start_app", icon="⛅", icon_file=constants.WEATHER_ICON, label="Weather", query="start bingweather:"),
@@ -67,7 +67,7 @@ ACTION_CENTRE_ACTIONS = {
         ],
         [
             dict(event="start_app", label="Installed\nApps", query="start explorer.exe Shell:::AppsFolder"),
-            dict(event="start_app", label="Root\nFolder", query="start explorer.exe Shell:::{59031a47-3f72-44a7-89c5-5595fe6b30ee}"),
+            dict(event="start_app", label="Home\nFolder", query="start explorer.exe Shell:::{59031a47-3f72-44a7-89c5-5595fe6b30ee}"),
             dict(event="start_app", label="Run", query="start explorer.exe Shell:::{2559a1f3-21d7-11d4-bdaf-00c04f60b9f0}"),
             dict(event="start_app", label="Control\nPanel", query="start control"),
             dict(event="start_app", label="Registry\nEditor", query="start regedit"),
