@@ -3,7 +3,7 @@ Command panel component for executing commands and fetching wiki articles.
 """
 from functools import partial
 from tkinter import ttk
-from tkinter.constants import BOTH, LEFT, NORMAL, TOP, WORD
+from tkinter.constants import BOTH, DISABLED, LEFT, NORMAL, TOP, WORD
 from tkinter import Entry, Text
 from application.config.settings import Settings
 from application.gui.utils.icon_loader import IconLoader
@@ -46,6 +46,10 @@ class CommandPanel:
             insertbackground="white",
         )
 
+        # Bind to entry changes to enable/disable buttons
+        self.query_entry.bind('<KeyRelease>', self._on_entry_change)
+        self.query_entry.bind('<FocusOut>', self._on_entry_change)
+
         # Action buttons
         for action in self.actions_config:
             button_image = self.icon_loader.load_icon(action["icon_file"])
@@ -60,12 +64,28 @@ class CommandPanel:
             button.image = button_image  # Keep reference
             self.action_buttons.append(button)
 
+        # Initially disable buttons
+        self._update_button_state()
+
     def pack_widgets(self):
         """Pack command panel widgets."""
         self.query_entry.pack(side=TOP, fill=BOTH, expand=1)
 
         for button in self.action_buttons:
             button.pack(side=LEFT, fill=BOTH, expand=1)
+
+    def _on_entry_change(self, event=None):
+        """Handle entry change events to update button states."""
+        self._update_button_state()
+
+    def _update_button_state(self):
+        """Enable or disable action buttons based on entry content."""
+        query = self.get_query().strip()
+        has_content = len(query) > 0
+
+        state = NORMAL if has_content else DISABLED
+        for button in self.action_buttons:
+            button.config(state=state)
 
     def set_prompt_text(self, text):
         """Set the prompt text content."""
@@ -93,8 +113,12 @@ class CommandPanel:
         if self.query_entry:
             self.query_entry.delete(0, 'end')
             self.query_entry.insert(0, text)
+            # Update button state after setting query
+            self._update_button_state()
 
     def clear_query(self):
         """Clear the query entry."""
         if self.query_entry:
             self.query_entry.delete(0, 'end')
+            # Update button state after clearing query
+            self._update_button_state()

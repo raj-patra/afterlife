@@ -61,6 +61,15 @@ class WikiService:
         Fetch a Wikipedia article by title.
         Returns tuple of (article_data, error_occurred).
         """
+        # Validate query is not empty
+        if not query or not query.strip():
+            logger.warning("Attempted to fetch article with empty query")
+            return {
+                "title": "Empty Query",
+                "url": "",
+                "summary": "Please enter a search term to fetch a Wikipedia article.",
+            }, True
+
         try:
             wikipedia.set_lang(self._lang_code)
             page = wikipedia.page(query)

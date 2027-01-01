@@ -351,6 +351,10 @@ class Afterlife:
                 if ">" in query:
                     query = query.split('>')[-1]
 
+                # Validate query is not empty
+                if not query or not query.strip():
+                    return
+
                 if event == "execute_cmd":
                     event_handler_callback(event="start_app", query="start cmd /k "+query)
 
